@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Build output
+build/
+dist/
+*.spec
+!BlueArchiveModManager.spec
+
+# User data (never commit)
+config.json
+manager.log
+mods/
+backups/
+preview_cache/
