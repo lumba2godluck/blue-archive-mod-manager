@@ -43,6 +43,11 @@ ICON = os.path.join(HERE, "icon.ico")
 has_icon = os.path.exists(ICON)
 if has_icon:
     datas.append((ICON, "."))
+NAMES = os.path.join(HERE, "character_names.json")  # built-in copy of the character names (used until "Update names")
+if os.path.exists(NAMES):
+    datas.append((NAMES, "."))
+else:
+    print("[spec] character_names.json not found next to the spec: names will not be built in")
 
 a = Analysis(
     [os.path.join(HERE, "main.py")],

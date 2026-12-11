@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 
 from mod_engine import EngineError, ModEngine, base_key, describe
-from mod_organizer import folder_name, names_ready, pick_folder, prune_empty
+from mod_organizer import folder_name, hint_unknown, names_ready, pick_folder, prune_empty
 
 SUPPORTED = ("Texture2D", "TextAsset")
 
@@ -133,9 +133,11 @@ class ModConverter:
                 eng.disable_many(on)
             # 3) put the PC files into their character folder
             units: "OrderedDict[tuple, List[str]]" = OrderedDict()
+            unknown: set = set()
             for r in done:
                 name = Path(r).name
                 base = folder_name(self.names, name) or (describe(name).split(" · ")[-1] or Path(name).stem)
+                hint_unknown(self.names, base, self.log, unknown)
                 units.setdefault((Path(r).parent.as_posix(), base), []).append(r)
             replaceable = {eng.mods_dir / r for r in done}
             written = set()

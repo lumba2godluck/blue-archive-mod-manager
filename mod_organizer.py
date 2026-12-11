@@ -56,6 +56,15 @@ def names_ready(names, log: Callable = lambda *a, **k: None) -> bool:
     return False
 
 
+def hint_unknown(names, base: str, log: Callable, seen: Set[str]) -> None:
+    """A folder named by code (CH0400) means the code has no name yet: tell the user how to add one (once per code)."""
+    if base in seen or not re.fullmatch(r"(?:CH|NP)\d{4}", base):
+        return
+    seen.add(base)
+    if names is not None and getattr(names, "table", None):
+        log(f"No name for {base} yet. Add it in Settings > Character Names > Add name, then click Organize to rename the folder.", "info")
+
+
 def pick_folder(mods_dir: Path, base: str, filenames: Iterable[str], free: Set[Path] = frozenset()) -> Path:
     """First of 'base', 'base (2)', ... where none of the files would overwrite another file (`free` paths may be replaced)."""
     filenames = list(filenames)
@@ -90,6 +99,7 @@ def relocate(engine: ModEngine, names, rels: Iterable[str], log: Callable = lamb
     eng = engine
     moved: Dict[str, str] = {}
     names_ready(names, log)
+    unknown: Set[str] = set()
     with eng.lock:
         units: "OrderedDict[tuple, List[str]]" = OrderedDict()
         for rel in rels:
@@ -99,6 +109,7 @@ def relocate(engine: ModEngine, names, rels: Iterable[str], log: Callable = lamb
             parent = PurePosixPath(rel).parent.as_posix()
             if not base or _already_placed(parent, base):
                 continue
+            hint_unknown(names, base, log, unknown)
             units.setdefault((parent, base), []).append(rel)
         for (parent, base), group in units.items():
             dest = pick_folder(eng.mods_dir, base, [Path(r).name for r in group], {eng.mods_dir / r for r in group})

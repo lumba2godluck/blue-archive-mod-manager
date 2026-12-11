@@ -636,9 +636,22 @@ class App(ctk.CTk):
         self.names_label.grid(row=1, column=0, columnspan=2, sticky="w", padx=16, pady=6)
         ctk.CTkButton(cn, text="Update names", width=120, fg_color=CARD2, hover_color=BORDER, command=self.update_names
                       ).grid(row=1, column=2, padx=12, pady=6)
-        ctk.CTkLabel(cn, text="Shows \"Hasumi (Track)\" instead of CH0190 in the mod list, and the search finds mods by name.\n" + CREDIT,
+        ctk.CTkLabel(cn, text="Add a name", text_color=TEXT).grid(row=2, column=0, sticky="w", padx=(16, 10), pady=6)
+        add_row = ctk.CTkFrame(cn, fg_color="transparent")
+        add_row.grid(row=2, column=1, sticky="w", pady=6)
+        self.e_code = ctk.CTkEntry(add_row, width=110, placeholder_text="ch0400", fg_color=FIELD, border_color=BORDER)
+        self.e_code.pack(side="left")
+        self.e_name = ctk.CTkEntry(add_row, width=260, placeholder_text="Name, e.g. Kokona (Swimsuit)", fg_color=FIELD,
+                                   border_color=BORDER)
+        self.e_name.pack(side="left", padx=(8, 0))
+        ctk.CTkButton(cn, text="Add", width=120, fg_color=CARD2, hover_color=BORDER, command=self.add_name
+                      ).grid(row=2, column=2, padx=12, pady=6)
+        ctk.CTkLabel(cn, text="Shows \"Hasumi (Track)\" instead of CH0190 in the mod list, and the search finds mods by name.\n"
+                              "For a new character that is not in the list yet, add its code and name here: your own names are "
+                              "kept in character_names_custom.json and are never lost by Update names. Then click Organize "
+                              "on the Mods page to rename the folders.\n" + CREDIT,
                      text_color=MUTED, font=ctk.CTkFont(size=11), justify="left", wraplength=620, anchor="w"
-                     ).grid(row=2, column=0, columnspan=3, sticky="w", padx=16, pady=(0, 12))
+                     ).grid(row=3, column=0, columnspan=3, sticky="w", padx=16, pady=(0, 12))
 
         beh = card("Behavior")
         ctk.CTkCheckBox(beh, text="Minimize to Tray when running", variable=self.v_tray, fg_color=TEAL, hover_color=TEAL_H
@@ -669,6 +682,19 @@ class App(ctk.CTk):
 
         BAButton(page, "Save", self.save_settings, kind="cyan", height=44, width=160, font_size=15
                  ).grid(row=2, column=0, sticky="e", padx=28, pady=14)
+
+    def add_name(self) -> None:
+        code, name = self.e_code.get(), self.e_name.get()
+        try:
+            key = self.names.add_custom(code, name)
+        except EngineError as exc:
+            self.log(str(exc), "error")
+            return
+        self.log(f"Name saved: {key} = {name.strip()}. Click Organize on the Mods page to rename the folders.", "ok")
+        self.e_code.delete(0, "end")
+        self.e_name.delete(0, "end")
+        self.names_label.configure(text=self.names.status())
+        self.refresh_mods()
 
     def update_names(self) -> None:
         self.names_label.configure(text="Downloading...")

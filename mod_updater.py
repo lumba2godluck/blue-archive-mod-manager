@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Dict, List
 
 from mod_engine import EngineError, ModEngine, base_key, describe, match_key
-from mod_organizer import folder_name, names_ready, pick_folder
+from mod_organizer import folder_name, hint_unknown, names_ready, pick_folder
 
 SUPPORTED = ("Texture2D", "TextAsset")  # asset types that are copied from the old mod
 
@@ -121,6 +121,7 @@ class ModUpdater:
             return []
         self.log(f"Updating {old.name}: {len(mod_assets)} assets -> {len(cands)} current game bundle(s)...", "info")
         ident = folder_name(self.names, old.name) or describe(old.name).split(" · ")[-1] or old.stem
+        hint_unknown(self.names, ident, self.log, set())
         used, failed, built = set(), set(), []  # built: (game file name, bytes)
         for gname, files in sorted(cands.items()):
             env = self._load(self._original_source(files))

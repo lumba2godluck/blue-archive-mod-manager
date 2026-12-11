@@ -11,8 +11,8 @@ import urllib.request
 from pathlib import Path
 from typing import Callable, Optional
 
-APP_VERSION = "1.0.0"
-GITHUB_REPO = "lumba2godluck/blue-archive-mod-manager"  # TODO: replace with your release repository
+APP_VERSION = "1.0.1"
+GITHUB_REPO = "lumba2godluck/blue-archive-mod-manager"
 APP_NAME = "Blue Archive Mod Manager"
 
 try:
